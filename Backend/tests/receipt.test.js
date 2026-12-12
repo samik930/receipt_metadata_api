@@ -2,6 +2,7 @@ const request = require('supertest');
 const {
   initTestSchema,
   clearTestDatabase,
+  clearReceiptsTable,
   closeTestDatabase,
 } = require('./setup');
 const app = require('../src/app');
@@ -46,9 +47,6 @@ describe('Receipt API & Ownership Validation', () => {
 
   beforeAll(async () => {
     await initTestSchema();
-  });
-
-  beforeEach(async () => {
     await clearTestDatabase();
     const u1 = await registerAndLogin(user101Payload);
     user101Token = u1.token;
@@ -57,6 +55,10 @@ describe('Receipt API & Ownership Validation', () => {
     const u2 = await registerAndLogin(user102Payload);
     user102Token = u2.token;
     user102Id = u2.userId;
+  });
+
+  beforeEach(async () => {
+    await clearReceiptsTable();
   });
 
   afterAll(async () => {
