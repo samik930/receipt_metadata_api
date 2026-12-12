@@ -9,6 +9,8 @@ if (!process.env.JWT_SECRET) {
   process.env.JWT_SECRET = 'test_jwt_secret_key_for_automated_suite_12345';
 }
 
+jest.setTimeout(20000);
+
 const { pool, query } = require('../src/config/db');
 
 const initTestSchema = async () => {

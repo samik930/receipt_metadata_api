@@ -12,11 +12,7 @@ const USER_101_RECEIPT_ID = '22222222-2222-4222-8222-222222222001';
 export default function App() {
   const [health, setHealth] = useState({ checked: false, ok: false });
   const [authTab, setAuthTab] = useState('login');
-  const [token, setToken] = useState(() => localStorage.getItem('demo_token') || '');
-  const [user, setUser] = useState(() => {
-    const saved = localStorage.getItem('demo_user');
-    return saved ? JSON.parse(saved) : null;
-  });
+  const [user, setUser] = useState(null);
 
   const [authForm, setAuthForm] = useState({
     name: '',
@@ -48,11 +44,10 @@ export default function App() {
     }
   };
 
-  const loadReceipts = async (activeToken = token) => {
-    if (!activeToken) return;
+  const loadReceipts = async () => {
     setLoading(true);
     try {
-      const res = await api.getReceipts(activeToken);
+      const res = await api.getReceipts();
       setLastResponse(res);
       if (res.ok && Array.isArray(res.data?.data)) {
         setReceipts(res.data.data);
@@ -64,15 +59,20 @@ export default function App() {
 
   useEffect(() => {
     checkHealth();
+    api.me().then((res) => {
+      if (res.ok && res.data?.data?.user) {
+        setUser(res.data.data.user);
+      }
+    });
   }, []);
 
   useEffect(() => {
-    if (token) {
-      loadReceipts(token);
+    if (user) {
+      loadReceipts();
     } else {
       setReceipts([]);
     }
-  }, [token]);
+  }, [user]);
 
   const handleAuthSubmit = async (e) => {
     e.preventDefault();
@@ -94,13 +94,8 @@ export default function App() {
           password: authForm.password,
         });
         setLastResponse(res);
-        if (res.ok && res.data?.data?.token) {
-          const nextToken = res.data.data.token;
-          const nextUser = res.data.data.user;
-          setToken(nextToken);
-          setUser(nextUser);
-          localStorage.setItem('demo_token', nextToken);
-          localStorage.setItem('demo_user', JSON.stringify(nextUser));
+        if (res.ok && res.data?.data?.user) {
+          setUser(res.data.data.user);
         }
       }
     } finally {
@@ -108,20 +103,23 @@ export default function App() {
     }
   };
 
-  const handleLogout = () => {
-    setToken('');
-    setUser(null);
-    setReceipts([]);
-    localStorage.removeItem('demo_token');
-    localStorage.removeItem('demo_user');
-    setLastResponse(null);
+  const handleLogout = async () => {
+    setLoading(true);
+    try {
+      const res = await api.logout();
+      setLastResponse(res);
+      setUser(null);
+      setReceipts([]);
+    } finally {
+      setLoading(false);
+    }
   };
 
   const handleCreateReceipt = async (e) => {
     e.preventDefault();
     setLoading(true);
     try {
-      const res = await api.createReceipt(token, {
+      const res = await api.createReceipt({
         receipt_reference: receiptForm.receipt_reference,
         merchant: receiptForm.merchant,
         amount: Number(receiptForm.amount),
@@ -144,7 +142,7 @@ export default function App() {
       if (editForm.merchant.trim()) payload.merchant = editForm.merchant.trim();
       if (editForm.amount !== '') payload.amount = Number(editForm.amount);
 
-      const res = await api.updateReceipt(token, receiptId, payload);
+      const res = await api.updateReceipt(receiptId, payload);
       setLastResponse(res);
       if (res.ok) {
         setEditingId(null);
@@ -158,7 +156,7 @@ export default function App() {
   const handleDelete = async (receiptId) => {
     setLoading(true);
     try {
-      const res = await api.deleteReceipt(token, receiptId);
+      const res = await api.deleteReceipt(receiptId);
       setLastResponse(res);
       if (res.ok) {
         await loadReceipts();
@@ -173,13 +171,13 @@ export default function App() {
     try {
       let res;
       if (action === 'get') {
-        res = await api.getReceiptById(token, probeId.trim());
+        res = await api.getReceiptById(probeId.trim());
       } else if (action === 'patch') {
-        res = await api.updateReceipt(token, probeId.trim(), { merchant: 'TamperedMerchant' });
+        res = await api.updateReceipt(probeId.trim(), { merchant: 'TamperedMerchant' });
       } else if (action === 'delete') {
-        res = await api.deleteReceipt(token, probeId.trim());
+        res = await api.deleteReceipt(probeId.trim());
       } else if (action === 'spoof') {
-        res = await api.createReceipt(token, {
+        res = await api.createReceipt({
           receipt_reference: `REC-SPOOF-${Date.now().toString().slice(-4)}`,
           merchant: 'NovaMart',
           amount: 100,
@@ -213,7 +211,7 @@ export default function App() {
 
         <div className="status-bar">
           <span className={`badge ${health.ok ? 'ok' : 'err'}`}>
-            API: {health.checked ? (health.ok ? 'Online (port 5000)' : 'Offline') : 'Checking...'}
+            API: {health.checked ? (health.ok ? 'Online' : 'Offline') : 'Checking...'}
           </span>
           {user ? (
             <>
@@ -232,7 +230,7 @@ export default function App() {
 
       <div className="grid">
         <section className="card">
-          {!token ? (
+          {!user ? (
             <>
               <h2>Authentication</h2>
               <div className="tabs">
@@ -412,14 +410,14 @@ export default function App() {
         <section className="card">
           <div className="receipt-top" style={{ marginBottom: 12 }}>
             <h2 style={{ margin: 0 }}>My Receipts ({receipts.length})</h2>
-            {token && (
+            {user && (
               <button type="button" className="small" onClick={() => loadReceipts()} disabled={loading}>
                 Refresh
               </button>
             )}
           </div>
 
-          {!token ? (
+          {!user ? (
             <p className="muted">Sign in to view and manage your owned receipts.</p>
           ) : receipts.length === 0 ? (
             <p className="muted">No receipts found for your account yet.</p>
@@ -477,7 +475,7 @@ export default function App() {
                       <button
                         type="button"
                         className="small"
-                        onClick={async () => setLastResponse(await api.getReceiptById(token, r.id))}
+                        onClick={async () => setLastResponse(await api.getReceiptById(r.id))}
                       >
                         Inspect GET
                       </button>

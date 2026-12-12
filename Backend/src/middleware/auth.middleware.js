@@ -2,16 +2,28 @@ const jwt = require('jsonwebtoken');
 const env = require('../config/env');
 const AppError = require('../utils/AppError');
 
+const parseCookie = (cookieHeader, name) => {
+  if (!cookieHeader) return null;
+  const cookies = cookieHeader.split(';');
+  for (const part of cookies) {
+    const [rawKey, ...rawVal] = part.trim().split('=');
+    if (rawKey === name) {
+      return decodeURIComponent(rawVal.join('='));
+    }
+  }
+  return null;
+};
+
 const authenticate = (req, res, next) => {
   const authHeader = req.headers.authorization;
+  let token = null;
 
-  if (!authHeader || !authHeader.startsWith('Bearer ')) {
-    return next(
-      new AppError('Authentication token is required', 401, 'AUTH_TOKEN_MISSING')
-    );
+  if (authHeader && authHeader.startsWith('Bearer ')) {
+    token = authHeader.slice(7).trim();
+  } else {
+    token = parseCookie(req.headers.cookie, 'auth_token');
   }
 
-  const token = authHeader.slice(7).trim();
   if (!token) {
     return next(
       new AppError('Authentication token is required', 401, 'AUTH_TOKEN_MISSING')

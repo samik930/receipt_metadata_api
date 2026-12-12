@@ -5,6 +5,7 @@ const { notFoundHandler, errorHandler } = require('./middleware/error.middleware
 
 const app = express();
 
+app.set('trust proxy', 1);
 app.use(express.json({ limit: '100kb' }));
 
 app.get('/health', (req, res) => {

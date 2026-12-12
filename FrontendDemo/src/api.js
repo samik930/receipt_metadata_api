@@ -1,15 +1,13 @@
-const request = async (path, { method = 'GET', token = null, body = null } = {}) => {
+const request = async (path, { method = 'GET', body = null } = {}) => {
   const headers = {};
   if (body !== null) {
     headers['Content-Type'] = 'application/json';
-  }
-  if (token) {
-    headers.Authorization = `Bearer ${token}`;
   }
 
   const res = await fetch(path, {
     method,
     headers,
+    credentials: 'include',
     ...(body !== null ? { body: JSON.stringify(body) } : {}),
   });
 
@@ -33,14 +31,14 @@ export const api = {
   health: () => request('/health'),
   register: (payload) => request('/api/auth/register', { method: 'POST', body: payload }),
   login: (payload) => request('/api/auth/login', { method: 'POST', body: payload }),
-  createReceipt: (token, payload) =>
-    request('/api/receipts', { method: 'POST', token, body: payload }),
-  getReceipts: (token) => request('/api/receipts', { method: 'GET', token }),
-  getReceiptById: (token, receiptId) =>
-    request(`/api/receipts/${receiptId}`, { method: 'GET', token }),
-  updateReceipt: (token, receiptId, payload) =>
-    request(`/api/receipts/${receiptId}`, { method: 'PATCH', token, body: payload }),
-  deleteReceipt: (token, receiptId) =>
-    request(`/api/receipts/${receiptId}`, { method: 'DELETE', token }),
+  logout: () => request('/api/auth/logout', { method: 'POST' }),
+  me: () => request('/api/auth/me'),
+  createReceipt: (payload) =>
+    request('/api/receipts', { method: 'POST', body: payload }),
+  getReceipts: () => request('/api/receipts'),
+  getReceiptById: (receiptId) => request(`/api/receipts/${receiptId}`),
+  updateReceipt: (receiptId, payload) =>
+    request(`/api/receipts/${receiptId}`, { method: 'PATCH', body: payload }),
+  deleteReceipt: (receiptId) =>
+    request(`/api/receipts/${receiptId}`, { method: 'DELETE' }),
 };
-

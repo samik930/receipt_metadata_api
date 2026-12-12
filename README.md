@@ -223,3 +223,30 @@ npm test
 ### Postman Collection
 Import `Backend/postman/receipt-api.postman_collection.json` into Postman. The **Login** and **Create Receipt** requests automatically save `{{token}}` and `{{receiptId}}` into Postman variables for subsequent requests.
 
+---
+
+## 9. Deployment Guide (Hidden Backend URL)
+
+`FrontendDemo` never embeds the backend URL in client-side JavaScript. All browser requests go to relative `/api/*` and `/health` paths on the frontend's own origin:
+- **Local dev**: `FrontendDemo/vite.config.js` proxies `/api` and `/health` to `http://localhost:5000`.
+- **Production (Vercel)**: `FrontendDemo/vercel.json` rewrites `/api/*` and `/health` to the server-side function `FrontendDemo/api/proxy.js`, which reads the secret `BACKEND_URL` environment variable on the server and forwards requests to your deployed backend. The browser never sees `BACKEND_URL`, and no CORS configuration is needed on the backend.
+
+### 1. Deploy `Backend` (Render / Railway / Fly.io)
+- **Root Directory**: `Backend`
+- **Build Command**: `npm install`
+- **Start Command**: `npm start`
+- **Environment Variables**:
+  - `NODE_ENV=production`
+  - `DATABASE_URL=<your Neon production connection string>`
+  - `JWT_SECRET=<your 64-char secret>`
+  - `JWT_EXPIRES_IN=24h`
+
+### 2. Deploy `FrontendDemo` (Vercel)
+- **Root Directory**: `FrontendDemo`
+- **Framework Preset**: `Vite`
+- **Build Command**: `npm run build`
+- **Output Directory**: `dist`
+- **Environment Variable** *(server-side only — do NOT prefix with `VITE_`)*:
+  - `BACKEND_URL=https://<your-deployed-backend-domain>`
+
+
