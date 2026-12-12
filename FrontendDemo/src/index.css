@@ -1,0 +1,278 @@
+:root {
+  font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+  color: #e2e8f0;
+  background-color: #0f172a;
+  line-height: 1.5;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+}
+
+.container {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 24px 20px 48px;
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid #1e293b;
+  margin-bottom: 24px;
+}
+
+.header h1 {
+  margin: 0;
+  font-size: 1.5rem;
+  color: #f8fafc;
+}
+
+.subtitle {
+  margin: 4px 0 0;
+  font-size: 0.875rem;
+  color: #94a3b8;
+}
+
+.status-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  background: #1e293b;
+  border: 1px solid #334155;
+}
+
+.badge.ok {
+  color: #4ade80;
+  border-color: #166534;
+  background: rgba(22, 101, 52, 0.25);
+}
+
+.badge.err {
+  color: #f87171;
+  border-color: #991b1b;
+  background: rgba(153, 27, 27, 0.25);
+}
+
+.badge.warn {
+  color: #fbbf24;
+  border-color: #92400e;
+  background: rgba(146, 64, 14, 0.25);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  align-items: start;
+}
+
+@media (max-width: 900px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.card {
+  background: #1e293b;
+  border: 1px solid #334155;
+  border-radius: 12px;
+  padding: 20px;
+}
+
+.card h2 {
+  margin: 0 0 14px;
+  font-size: 1.1rem;
+  color: #f8fafc;
+}
+
+.card h3 {
+  margin: 0 0 10px;
+  font-size: 0.95rem;
+  color: #cbd5e1;
+}
+
+.tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+button {
+  cursor: pointer;
+  border: 1px solid #475569;
+  background: #334155;
+  color: #f8fafc;
+  border-radius: 8px;
+  padding: 8px 14px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+button:hover:not(:disabled) {
+  background: #475569;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+button.primary {
+  background: #4f46e5;
+  border-color: #6366f1;
+}
+
+button.primary:hover:not(:disabled) {
+  background: #4338ca;
+}
+
+button.danger {
+  background: #991b1b;
+  border-color: #dc2626;
+}
+
+button.danger:hover:not(:disabled) {
+  background: #7f1d1d;
+}
+
+button.tab-active {
+  background: #4f46e5;
+  border-color: #6366f1;
+}
+
+button.small {
+  padding: 5px 10px;
+  font-size: 0.78rem;
+}
+
+.form-grid {
+  display: grid;
+  gap: 12px;
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+label {
+  display: grid;
+  gap: 5px;
+  font-size: 0.8rem;
+  color: #cbd5e1;
+}
+
+input,
+select {
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid #475569;
+  background: #0f172a;
+  color: #f8fafc;
+  font-size: 0.875rem;
+}
+
+input:focus,
+select:focus {
+  outline: 2px solid #6366f1;
+  border-color: transparent;
+}
+
+.quick-users {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid #334155;
+}
+
+.receipt-list {
+  display: grid;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.receipt-item {
+  background: #0f172a;
+  border: 1px solid #334155;
+  border-radius: 10px;
+  padding: 12px 14px;
+}
+
+.receipt-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.receipt-ref {
+  font-weight: 700;
+  color: #a5b4fc;
+}
+
+.receipt-meta {
+  font-size: 0.82rem;
+  color: #94a3b8;
+  margin: 6px 0 10px;
+}
+
+.receipt-id {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.74rem;
+  color: #64748b;
+  word-break: break-all;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.inspector {
+  margin-top: 20px;
+}
+
+.inspector pre {
+  margin: 10px 0 0;
+  background: #020617;
+  border: 1px solid #334155;
+  border-radius: 8px;
+  padding: 12px;
+  font-size: 0.8rem;
+  overflow-x: auto;
+  color: #e2e8f0;
+  max-height: 360px;
+}
+
+.muted {
+  color: #94a3b8;
+  font-size: 0.85rem;
+}
+
