@@ -5,10 +5,10 @@ const asyncHandler = require('../utils/asyncHandler');
 
 const COOKIE_NAME = 'auth_token';
 
-const getCookieOptions = () => ({
+const getCookieOptions = (req) => ({
   httpOnly: true,
   sameSite: 'strict',
-  secure: env.nodeEnv === 'production',
+  secure: req.secure || req.headers['x-forwarded-proto'] === 'https',
   path: '/',
   maxAge: 24 * 60 * 60 * 1000,
 });
@@ -28,7 +28,7 @@ const register = asyncHandler(async (req, res) => {
 const login = asyncHandler(async (req, res) => {
   const result = await authService.login(req.body);
 
-  res.cookie(COOKIE_NAME, result.token, getCookieOptions());
+  res.cookie(COOKIE_NAME, result.token, getCookieOptions(req));
 
   res.status(200).json({
     success: true,
@@ -38,7 +38,7 @@ const login = asyncHandler(async (req, res) => {
 });
 
 const logout = asyncHandler(async (req, res) => {
-  const { maxAge, ...clearOptions } = getCookieOptions();
+  const { maxAge, ...clearOptions } = getCookieOptions(req);
   res.clearCookie(COOKIE_NAME, clearOptions);
 
   res.status(200).json({
